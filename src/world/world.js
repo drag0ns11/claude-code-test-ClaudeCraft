@@ -1,5 +1,7 @@
 import { Chunk, CHUNK_SIZE, CHUNK_HEIGHT } from './chunk.js';
 import { generateChunk } from './terrain.js';
+import { createNoise2D } from 'simplex-noise';
+import { mulberry32 } from './noise.js';
 
 export class World {
   constructor(seed = 1337) {
@@ -7,6 +9,7 @@ export class World {
     this.chunks = new Map();      // key "cx,cz" -> Chunk
     this.dirty = new Set();       // 待重建 mesh 的 chunk key
     this.overrides = new Map();   // key -> Map(chunk内index -> id)，用于存档
+    this.noise2D = createNoise2D(mulberry32(seed));
   }
 
   key(cx, cz) {
