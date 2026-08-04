@@ -29,6 +29,7 @@ export function setupControls(canvas, player, onAction) {
 
   const keyMap = { KeyW: 'forward', KeyS: 'back', KeyA: 'left', KeyD: 'right', Space: 'jump', ShiftLeft: 'down' };
   document.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
     const k = keyMap[e.code];
     if (k) input[k] = true;
     if (e.code === 'Space') {

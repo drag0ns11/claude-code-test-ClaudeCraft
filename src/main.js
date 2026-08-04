@@ -4,6 +4,7 @@ import { World } from './world/world.js';
 import { ChunkMeshes } from './render/chunkMeshes.js';
 import { Player } from './player/player.js';
 import { setupControls } from './player/controls.js';
+import { Builder } from './interaction/builder.js';
 
 let renderer;
 try {
@@ -31,7 +32,17 @@ window.addEventListener('resize', () => {
 const player = new Player(world);
 player.pos.y = 40; // 出生高度，重力自然落地
 const canvas = document.getElementById('game');
-const { input } = setupControls(canvas, player, () => {}); // onAction 在 Task 9 接入
+const builder = new Builder(world, player);
+const highlight = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002)),
+  new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.6 })
+);
+highlight.visible = false;
+scene.add(highlight);
+const { input } = setupControls(canvas, player, (button) => {
+  if (button === 0) builder.dig();
+  else builder.place(1); // Task 10 换成 hotbar.getSelected()
+});
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -44,5 +55,12 @@ renderer.setAnimationLoop(() => {
   chunkMeshes.ensureAround(player.pos.x, player.pos.z, 6);
   chunkMeshes.processQueue(6);
   chunkMeshes.rebuildDirty();
+  const hit = builder.target();
+  if (hit) {
+    highlight.visible = true;
+    highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+  } else {
+    highlight.visible = false;
+  }
   renderer.render(scene, camera);
 });
