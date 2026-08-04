@@ -36,4 +36,3 @@ npm run build  # 构建
 - [ ] 挖几个方块后刷新页面，改动还在；点重置世界后还原
 - [ ] 走远路时新 chunk 持续生成，无明显卡顿（FPS 显示）
 # claude-code-test-ClaudeCraft
-# claude-code-test-ClaudeCraft
