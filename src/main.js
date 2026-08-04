@@ -8,6 +8,7 @@ import { Builder } from './interaction/builder.js';
 import { Hotbar } from './ui/hotbar.js';
 import { Hud } from './ui/hud.js';
 import { createAtlas } from './render/textures.js';
+import { saveWorld, loadWorld, clearSave } from './world/storage.js';
 
 let renderer;
 try {
@@ -23,8 +24,21 @@ const scene = new THREE.Scene();
 setupSky(scene);
 
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 300);
-const world = new World(1337);
+const save = loadWorld();
+const world = new World(save ? save.seed : (Math.random() * 1e9) | 0);
+if (save) world.overrides = save.overrides;
 const chunkMeshes = new ChunkMeshes(scene, world);
+
+// 自动保存（防抖）
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveWorld(world), 1000);
+}
+// 包一层 setBlock 以触发保存：直接轮询 dirty 太绕，monkey-patch 最简单
+const origSet = world.setBlock.bind(world);
+world.setBlock = (...args) => { origSet(...args); scheduleSave(); };
+window.addEventListener('beforeunload', () => saveWorld(world));
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -40,8 +54,8 @@ const builder = new Builder(world, player);
 const atlas = createAtlas();
 const hotbar = new Hotbar(atlas.canvas);
 const hud = new Hud();
-// hud.onReset 在 Task 11 接入存档清理，本任务先 location.reload()
-hud.onReset(() => location.reload());
+// Task 11：重置按钮清理存档后重开新世界
+hud.onReset(() => { clearSave(); location.reload(); });
 const highlight = new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002)),
   new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.6 })
