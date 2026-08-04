@@ -37,4 +37,12 @@ describe('ChunkMeshes', () => {
     cm.rebuildDirty();
     expect(w.dirty.size).toBe(0);
   });
+
+  it('freshly built chunks are not left pending in dirty', () => {
+    const w = new World(1);
+    const cm = new ChunkMeshes(fakeScene(), w);
+    cm.ensureAround(0, 0, 1);
+    cm.processQueue(1000);
+    for (const k of cm.meshes.keys()) expect(w.dirty.has(k)).toBe(false);
+  });
 });

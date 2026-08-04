@@ -56,6 +56,7 @@ export class ChunkMeshes {
       this.scene.add(entry.glass);
     }
     this.meshes.set(k, entry);
+    this.world.dirty.delete(k); // 刚建好的 chunk 不应再出现在 dirty 里
   }
 
   disposeMesh(k) {
