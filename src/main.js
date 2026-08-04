@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { setupSky } from './render/sky.js';
 import { World } from './world/world.js';
 import { ChunkMeshes } from './render/chunkMeshes.js';
+import { Player } from './player/player.js';
+import { setupControls } from './player/controls.js';
 
 let renderer;
 try {
@@ -26,14 +28,20 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-let t = 0;
+const player = new Player(world);
+player.pos.y = 40; // 出生高度，重力自然落地
+const canvas = document.getElementById('game');
+const { input } = setupControls(canvas, player, () => {}); // onAction 在 Task 9 接入
+
+const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
-  t += 0.0016;
-  const cx = Math.cos(t) * 60;
-  const cz = Math.sin(t) * 60;
-  camera.position.set(cx, 55, cz);
-  camera.lookAt(0, 24, 0);
-  chunkMeshes.ensureAround(camera.position.x, camera.position.z, 6);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  player.update(dt, input);
+  const eye = player.eyePos();
+  camera.position.set(eye.x, eye.y, eye.z);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.set(player.pitch, player.yaw, 0);
+  chunkMeshes.ensureAround(player.pos.x, player.pos.z, 6);
   chunkMeshes.processQueue(6);
   chunkMeshes.rebuildDirty();
   renderer.render(scene, camera);
