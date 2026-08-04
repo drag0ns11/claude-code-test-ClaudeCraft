@@ -40,4 +40,14 @@ describe('storage', () => {
     clearSave(store);
     expect(store.getItem(SAVE_KEY)).toBeNull();
   });
+
+  it('returns null when storage throws', () => {
+    const bad = { getItem() { throw new Error('SecurityError'); }, setItem() {}, removeItem() {} };
+    expect(loadWorld(bad)).toBeNull();
+  });
+
+  it('returns null for malformed save with non-number seed', () => {
+    store.setItem(SAVE_KEY, JSON.stringify({ seed: 'abc', chunks: {} }));
+    expect(loadWorld(store)).toBeNull();
+  });
 });

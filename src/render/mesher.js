@@ -42,7 +42,7 @@ export function buildChunkGeometry(world, cx, cz) {
           for (const [px, py, pz, u, v] of f.corners) {
             out.positions.push(x0 + lx + px, y + py, z0 + lz + pz);
             out.normals.push(f.dir[0], f.dir[1], f.dir[2]);
-            out.uvs.push((col + u) / 4, (row + v) / 4);
+            out.uvs.push((col + u) / 4, (row + 1 - v) / 4);
             out.colors.push(f.shade, f.shade, f.shade);
           }
           out.indices.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
